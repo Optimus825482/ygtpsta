@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Settings } from "lucide-react";
+import { Archive, Settings } from "lucide-react";
 import { stats } from "@/lib/queries";
 import { dataDir, indexStatus } from "@/lib/indexer";
 import { dbPath } from "@/lib/db";
@@ -23,6 +23,23 @@ export default function SettingsPage() {
       </div>
 
       <SettingsClient initialStatus={indexStatus()} />
+
+      <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+        <h2 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+          <Archive className="h-3.5 w-3.5" /> Tüm belgeleri indir
+        </h2>
+        <p className="mb-4 text-xs text-muted">
+          Arşivdeki tüm belgeleri klasör yapısı korunarak tek bir ZIP dosyası olarak indir. Boyut yaklaşık{" "}
+          <strong className="text-foreground">{(s.sizeKb / 1024 / 1024).toFixed(1)} GB</strong>. RAR formatı oluşturulamaz
+          (tescilli format); ZIP her platformda açılır.
+        </p>
+        <a
+          href="/api/archive/zip"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition duration-150 hover:bg-brand-2 active:scale-[0.97]"
+        >
+          <Archive className="h-3.5 w-3.5" /> ZIP olarak indir
+        </a>
+      </section>
 
       <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Sistem bilgisi</h2>
