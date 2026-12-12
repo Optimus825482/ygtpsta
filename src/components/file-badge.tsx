@@ -1,4 +1,4 @@
-﻿import {
+import {
   FileArchive,
   FileImage,
   FileSpreadsheet,
@@ -14,10 +14,10 @@ const TYPES: Record<string, { label: string; color: string; Icon: LucideIcon }> 
   Excel: { label: "Excel", color: "bg-emerald-100 text-emerald-700", Icon: FileSpreadsheet },
   Word: { label: "Word", color: "bg-blue-100 text-blue-700", Icon: FileType },
   PowerPoint: { label: "Sunum", color: "bg-orange-100 text-orange-700", Icon: Presentation },
-  Resimler: { label: "GÃ¶rsel", color: "bg-violet-100 text-violet-700", Icon: FileImage },
+  Resimler: { label: "Görsel", color: "bg-violet-100 text-violet-700", Icon: FileImage },
   Video_Ses: { label: "Video/Ses", color: "bg-pink-100 text-pink-700", Icon: FileVideo },
-  Arsivler: { label: "ArÅŸiv", color: "bg-amber-100 text-amber-700", Icon: FileArchive },
-  Cizim_DWG: { label: "Ã‡izim", color: "bg-cyan-100 text-cyan-700", Icon: FileType },
+  Arsivler: { label: "Arşiv", color: "bg-amber-100 text-amber-700", Icon: FileArchive },
+  Cizim_DWG: { label: "Çizim", color: "bg-cyan-100 text-cyan-700", Icon: FileType },
   Fontlar: { label: "Font", color: "bg-slate-100 text-slate-700", Icon: FileType },
   Metin: { label: "Metin", color: "bg-slate-100 text-slate-700", Icon: FileText },
   Web: { label: "Web", color: "bg-slate-100 text-slate-700", Icon: FileText },

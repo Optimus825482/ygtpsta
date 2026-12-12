@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -8,7 +8,7 @@ export function SearchBar({
   defaultValue = "",
   group,
   size = "md",
-  placeholder = "Belge adÄ±, konu, gÃ¶nderen veya iÃ§erik araâ€¦",
+  placeholder = "Belge adı, konu, gönderen veya içerik ara…",
 }: {
   defaultValue?: string;
   group?: string;

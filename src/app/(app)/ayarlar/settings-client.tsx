@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound, Loader2, RefreshCw } from "lucide-react";
 
 export function SettingsClient({ initialStatus }: { initialStatus: string }) {
-  // --- ÅŸifre ---
+  // --- şifre ---
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -14,7 +14,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
   async function changePassword(e: FormEvent) {
     e.preventDefault();
     if (next !== confirm) {
-      setPwState({ kind: "err", msg: "Yeni ÅŸifreler eÅŸleÅŸmiyor." });
+      setPwState({ kind: "err", msg: "Yeni şifreler eşleşmiyor." });
       return;
     }
     setPwLoading(true);
@@ -27,15 +27,15 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setPwState({ kind: "err", msg: data.error || "Åifre deÄŸiÅŸtirilemedi." });
+        setPwState({ kind: "err", msg: data.error || "Şifre değiştirilemedi." });
       } else {
-        setPwState({ kind: "ok", msg: "Åifre gÃ¼ncellendi." });
+        setPwState({ kind: "ok", msg: "Şifre güncellendi." });
         setCurrent("");
         setNext("");
         setConfirm("");
       }
     } catch {
-      setPwState({ kind: "err", msg: "Sunucuya ulaÅŸÄ±lamadÄ±." });
+      setPwState({ kind: "err", msg: "Sunucuya ulaşılamadı." });
     } finally {
       setPwLoading(false);
     }
@@ -55,7 +55,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
         setStatus(data.status ?? "");
         if (!data.indexing) setIndexing(false);
       } catch {
-        /* geÃ§ici hata */
+        /* geçici hata */
       }
     }, 2500);
     return () => clearInterval(t);
@@ -77,10 +77,10 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
     <>
       <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
         <h2 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-          <KeyRound className="h-3.5 w-3.5" /> Åifre deÄŸiÅŸtir
+          <KeyRound className="h-3.5 w-3.5" /> Şifre değiştir
         </h2>
         <p className="mb-4 text-xs text-muted">
-          BaÅŸlangÄ±Ã§ ÅŸifresi ortam deÄŸiÅŸkeninden (APP_PASSWORD, varsayÄ±lan 123456Aa) alÄ±nÄ±r; burada deÄŸiÅŸtirince veritabanÄ±nda saklanÄ±r.
+          Başlangıç şifresi ortam değişkeninden (APP_PASSWORD, varsayılan 123456Aa) alınır; burada değiştirince veritabanında saklanır.
         </p>
         <form onSubmit={changePassword} className="grid max-w-xl gap-3 sm:grid-cols-3">
           <input
@@ -88,7 +88,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
             required
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
-            placeholder="Mevcut ÅŸifre"
+            placeholder="Mevcut şifre"
             className="rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/10"
           />
           <input
@@ -97,7 +97,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
             minLength={6}
             value={next}
             onChange={(e) => setNext(e.target.value)}
-            placeholder="Yeni ÅŸifre"
+            placeholder="Yeni şifre"
             className="rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/10"
           />
           <input
@@ -106,7 +106,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
             minLength={6}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Yeni ÅŸifre (tekrar)"
+            placeholder="Yeni şifre (tekrar)"
             className="rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand/50 focus:ring-2 focus:ring-brand/10"
           />
           <div className="flex items-center gap-3 sm:col-span-3">
@@ -115,7 +115,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
               disabled={pwLoading}
               className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition duration-150 hover:bg-brand-2 active:scale-[0.97] disabled:opacity-50"
             >
-              {pwLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Åifreyi gÃ¼ncelle
+              {pwLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Şifreyi güncelle
             </button>
             {pwState.kind !== "idle" && (
               <p className={`text-xs ${pwState.kind === "ok" ? "text-emerald-600" : "text-rose-600"}`}>{pwState.msg}</p>
@@ -129,7 +129,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
           <RefreshCw className="h-3.5 w-3.5" /> Belge indeksi
         </h2>
         <p className="mb-4 text-xs text-muted">
-          Belgeler klasÃ¶rÃ¼nÃ¼ yeniden tarar, metinleri Ã§Ä±karÄ±r ve arama indeksini gÃ¼nceller. Yeni belge yÃ¼kledikten sonra Ã§alÄ±ÅŸtÄ±rÄ±n.
+          Belgeler klasörünü yeniden tarar, metinleri çıkarır ve arama indeksini günceller. Yeni belge yükledikten sonra çalıştırın.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -138,7 +138,7 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
             className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white transition duration-150 hover:bg-brand-2 active:scale-[0.97] disabled:opacity-50"
           >
             {indexing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-            {indexing ? "Ä°ndeksleniyorâ€¦" : "Yeniden indeksle"}
+            {indexing ? "İndeksleniyor…" : "Yeniden indeksle"}
           </button>
           <p className="text-xs text-muted">{status || "durum bilinmiyor"}</p>
         </div>

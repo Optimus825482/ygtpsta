@@ -1,4 +1,4 @@
-﻿import fs from "node:fs/promises";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { db, getSetting, setSetting } from "./db";
 import { fold } from "./normalize";
@@ -157,7 +157,7 @@ function yearOf(date: string | null | undefined): number | null {
   return Number.isFinite(y) && y >= 1990 && y <= 2100 ? y : null;
 }
 
-/** klasÃ¶r adÄ± â†’ tÃ¼r etiketi (grup klasÃ¶rÃ¼nÃ¼n altÄ±ndaki ilk klasÃ¶r) */
+/** klasör adı → tür etiketi (grup klasörünün altındaki ilk klasör) */
 function splitRel(rel: string): { group: string; type: string | null } {
   const parts = rel.split("/");
   const group = parts[0] ?? "Diger";
@@ -202,14 +202,14 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
             insMail.run(o.hash, o.date ?? null, o.sender ?? null, o.subject ?? null, (o.body ?? "").slice(0, 200_000));
             mailCount++;
           } catch {
-            /* bozuk satÄ±rÄ± atla */
+            /* bozuk satırı atla */
           }
         }
       });
       const lines = raw.split(/\r?\n/);
       for (let i = 0; i < lines.length; i += 2000) tx(lines.slice(i, i + 2000));
     } catch {
-      /* mailler.jsonl yoksa sorun deÄŸil */
+      /* mailler.jsonl yoksa sorun değil */
     }
 
     // --- gruplama_indeksi.csv (varsa ek metadata) ---
@@ -221,7 +221,7 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
         if (key) metaByName.set(key.toLowerCase(), row);
       }
     } catch {
-      /* yoksa sorun deÄŸil */
+      /* yoksa sorun değil */
     }
 
     const mailByHash = new Map<string, { date: string | null; sender: string | null; subject: string | null }>();
@@ -317,7 +317,7 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
   }
 }
 
-/** Ä°lk aÃ§Ä±lÄ±ÅŸta veritabanÄ± boÅŸsa indekslemeyi arka planda baÅŸlatÄ±r. */
+/** İlk açılışta veritabanı boşsa indekslemeyi arka planda başlatır. */
 export function ensureIndexStarted(): void {
   const d = db();
   const count = (d.prepare("SELECT COUNT(*) c FROM documents").get() as { c: number }).c;
