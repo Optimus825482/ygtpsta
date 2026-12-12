@@ -21,8 +21,8 @@ export function isIndexing(): boolean {
 const SKIP_NAMES = new Set(["rapor.txt", "mailler.jsonl", "gruplama_indeksi.csv", ".gitkeep"]);
 const TEXT_EXTS = new Set([".pdf", ".docx", ".xlsx", ".xlsm", ".pptx", ".txt", ".md", ".html", ".htm", ".csv"]);
 const MAX_TEXT = 150_000;
-const MAX_EXTRACT_BYTES = 80 * 1024 * 1024;
-const EXTRACT_TIMEOUT_MS = 45_000;
+const MAX_EXTRACT_BYTES = 50 * 1024 * 1024;
+const EXTRACT_TIMEOUT_MS = 30_000;
 
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return new Promise((resolve) => {
@@ -71,7 +71,8 @@ async function extractText(full: string, ext: string): Promise<string> {
       case ".pdf": {
         const { extractText: extract, getDocumentProxy } = await import("unpdf");
         const buf = await fs.readFile(full);
-        const pdf = await getDocumentProxy(new Uint8Array(buf));
+        // verbosity: 0 -> pdf.js'in font/uyarı loglarını sustur (bozuk fontlu PDF'lerde log doluyordu)
+        const pdf = await getDocumentProxy(new Uint8Array(buf), { verbosity: 0 });
         const { text } = await extract(pdf, { mergePages: true });
         return String(text ?? "").slice(0, MAX_TEXT);
       }
@@ -234,20 +235,31 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
       mailByHash.set(m.hash, m);
     }
 
-    d.prepare("DELETE FROM documents_fts").run();
-    d.prepare("DELETE FROM documents").run();
+    // --- artimli indeks: mevcut kayitlar ---
+    const existing = new Map<string, { id: number; size_kb: number }>();
+    for (const r of d.prepare("SELECT id, path, size_kb FROM documents").all() as { id: number; path: string; size_kb: number }[]) {
+      existing.set(r.path, { id: r.id, size_kb: r.size_kb });
+    }
 
-    const insDoc = d.prepare(
-      `INSERT OR REPLACE INTO documents(path, name, ext, group_name, type_name, size_kb, doc_date, year, subject, sender, attachment, text, mail_hash, indexed_at)
-       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    const upsertDoc = d.prepare(
+      `INSERT INTO documents(path, name, ext, group_name, type_name, size_kb, doc_date, year, subject, sender, attachment, text, mail_hash, indexed_at)
+       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(path) DO UPDATE SET
+         name=excluded.name, ext=excluded.ext, group_name=excluded.group_name, type_name=excluded.type_name,
+         size_kb=excluded.size_kb, doc_date=excluded.doc_date, year=excluded.year, subject=excluded.subject,
+         sender=excluded.sender, attachment=excluded.attachment, text=excluded.text, mail_hash=excluded.mail_hash,
+         indexed_at=excluded.indexed_at`,
     );
+    const getId = d.prepare("SELECT id FROM documents WHERE path = ?");
+    const delFts = d.prepare("DELETE FROM documents_fts WHERE rowid = ?");
     const insFts = d.prepare("INSERT INTO documents_fts(rowid, name, subject, sender, attachment, text) VALUES(?,?,?,?,?,?)");
 
     let i = 0;
+    let processed = 0;
     for (const rel of files) {
       i++;
       if (i % 25 === 0) {
-        setSetting("index_status", `calisiyor: ${i}/${files.length} - ${path.basename(rel)}`);
+        setSetting("index_status", `calisiyor: ${i}/${files.length} (yeni: ${processed}) - ${path.basename(rel)}`);
         // kilit kalp atışı: süreç ölürse 5 dk içinde kilit kendiliğinden düşer
         setSetting("index_lock", String(Date.now()));
         await new Promise((r) => setImmediate(r));
@@ -262,6 +274,10 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
       } catch {
         continue;
       }
+      const sizeKb = Math.round(size / 1024);
+      // dosya degismemisse atla (hazir DB sunucuya yuklendiginde de calisir)
+      const prev = existing.get(rel);
+      if (prev && prev.size_kb === sizeKb) continue;
 
       const parsed = parseName(name);
       const meta = metaByName.get(name.toLowerCase());
@@ -286,13 +302,13 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
         text = await withTimeout(extractText(full, ext), EXTRACT_TIMEOUT_MS, "");
       }
 
-      const info = insDoc.run(
+      upsertDoc.run(
         rel,
         name,
         ext,
         group,
         type,
-        Math.round(size / 1024),
+        sizeKb,
         date,
         yearOf(date),
         subject,
@@ -302,13 +318,25 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
         parsed.hash || null,
         new Date().toISOString(),
       );
-      const id = Number(info.lastInsertRowid);
+      const id = (getId.get(rel) as { id: number }).id;
+      delFts.run(id);
       insFts.run(id, fold(name), fold(subject), fold(sender), fold(attachment), fold(text));
+      processed++;
     }
 
-    setSetting("index_status", `tamam: ${files.length} belge, ${mailCount} mail`);
+    // silinmis dosyalarin kayitlarini temizle
+    const current = new Set(files);
+    const delDoc = d.prepare("DELETE FROM documents WHERE id = ?");
+    for (const [p2, r2] of existing) {
+      if (!current.has(p2)) {
+        delFts.run(r2.id);
+        delDoc.run(r2.id);
+      }
+    }
+
+    setSetting("index_status", `tamam: ${files.length} belge (${processed} yeni/guncel), ${mailCount} mail`);
     setSetting("indexed_at", new Date().toISOString());
-    return { ok: true, message: `Indekslendi: ${files.length} belge, ${mailCount} mail.` };
+    return { ok: true, message: `Indekslendi: ${files.length} belge (${processed} yeni), ${mailCount} mail.` };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     setSetting("index_status", `hata: ${msg}`);
@@ -322,6 +350,13 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
 /** İlk açılışta veritabanı boşsa indekslemeyi arka planda başlatır. */
 export function ensureIndexStarted(): void {
   const d = db();
+  // ölü bir çalışmadan kalan donuk durumu temizle
+  const st = getSetting("index_status") ?? "";
+  const lock = getSetting("index_lock");
+  if (st.startsWith("calisiyor") && !running && (!lock || Date.now() - Number(lock) > 5 * 60_000)) {
+    setSetting("index_status", "iptal: onceki calisma tamamlanmadi - yeniden indeksle");
+    setSetting("index_lock", "");
+  }
   const count = (d.prepare("SELECT COUNT(*) c FROM documents").get() as { c: number }).c;
   if (count === 0 && !running) {
     void runIndex();
