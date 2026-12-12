@@ -1,0 +1,17 @@
+services:
+  arsiv:
+    build: .
+    container_name: merit-arsiv
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:-123456Aa}
+      AUTH_SECRET: ${AUTH_SECRET:-degistir-bunu-uzun-rastgele-bir-anahtar}
+      DATA_DIR: /data/belgeler
+      DB_PATH: /data/app.db
+    volumes:
+      - arsiv-data:/data
+
+volumes:
+  arsiv-data:

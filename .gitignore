@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# arsiv verileri
+data/
+*.db
+*.db-wal
+*.db-shm
+mailler.jsonl
