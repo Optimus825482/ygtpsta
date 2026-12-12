@@ -88,7 +88,7 @@ async function extractText(full: string, ext: string): Promise<string> {
         const mod = await import("xlsx");
         const XLSX = ((mod as unknown as { default?: typeof mod }).default ?? mod) as typeof mod;
         const buf = await fs.readFile(full);
-        const wb = XLSX.read(buf, { type: "buffer" });
+        const wb = XLSX.read(buf, { type: "buffer", sheetRows: 3000 });
         const parts: string[] = [];
         for (const name of wb.SheetNames.slice(0, 20)) {
           const ws = wb.Sheets[name];
@@ -169,7 +169,7 @@ function splitRel(rel: string): { group: string; type: string | null } {
 export async function runIndex(): Promise<{ ok: boolean; message: string }> {
   if (running) return { ok: false, message: "Indeksleme zaten calisiyor." };
   const lock = getSetting("index_lock");
-  if (lock && Date.now() - Number(lock) < 30 * 60_000) return { ok: false, message: "Indeksleme zaten calisiyor." };
+  if (lock && Date.now() - Number(lock) < 5 * 60_000) return { ok: false, message: "Indeksleme zaten calisiyor." };
   running = true;
   setSetting("index_lock", String(Date.now()));
   const d = db();
@@ -247,7 +247,9 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
     for (const rel of files) {
       i++;
       if (i % 25 === 0) {
-        setSetting("index_status", `calisiyor: ${i}/${files.length}`);
+        setSetting("index_status", `calisiyor: ${i}/${files.length} - ${name}`);
+        // kilit kalp atışı: süreç ölürse 5 dk içinde kilit kendiliğinden düşer
+        setSetting("index_lock", String(Date.now()));
         await new Promise((r) => setImmediate(r));
       }
       const full = path.join(/*turbopackIgnore: true*/ base, ...rel.split("/"));

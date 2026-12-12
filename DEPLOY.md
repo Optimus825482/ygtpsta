@@ -144,4 +144,9 @@ DB_PATH=./data/app.db
 
 - **Giriş yapılamıyor**: `APP_PASSWORD` değiştirildiyse ama DB daha önce oluştuysa, eski şifre hash'i geçerlidir. Ayarlar'dan değiştir ya da `/data/app.db` dosyasını sil (indeks yeniden oluşur).
 - **Arama boş**: Ayarlar → yeniden indeksle. `DATA_DIR` yolunu kontrol et.
+- **İndeksleme "takıldı" gibi görünüyor**: durum metni artık işlenen dosyanın adını gösterir (`calisiyor: 1050/9727 - dosya.xlsx`). Konteyner yeniden başladıysa eski durum görünür kalır; kilit 5 dakikada kendiliğinden düşer. Hemen temizlemek için:
+  ```bash
+  docker exec merit-arsiv node -e "const D=require('better-sqlite3');const d=new D('/data/app.db');d.prepare('DELETE FROM settings WHERE key IN (?,?)').run('index_lock','index_status');console.log('kilit temizlendi')"
+  ```
+  Sonra Ayarlar → Yeniden indeksle.
 - **PDF önizleme açılmıyor**: tarayıcının PDF görüntüleyicisi kapalı olabilir; indirme butonu her zaman çalışır.
