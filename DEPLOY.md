@@ -63,20 +63,52 @@ git push -u origin main
 
 6. **Persistent Storage**: volume ekle → mount path `/data`.
 
-## 4. Belgeleri sunucuya kopyala
+## 4. Belgeleri sunucuya kopyala (volume)
 
-Coolify'ın oluşturduğu volume'a belgeleri koymanın yolları:
+Uygulama belgeleri ve veritabanını `/data` altında tutar. İki seçenek var:
 
-- Coolify → uygulama → **Terminal** aç, gerekirse `docker cp` ile host'tan kopyala:
-  ```bash
-  docker cp ./belgeler/. merit-arsiv:/data/belgeler/
-  ```
-- veya sunucuda doğrudan volume yoluna (SFTP/scp) kopyala.
+### Seçenek A — Bind mount (önerilen: 7,6 GB yüklemek en kolay böyle)
 
-Dizin izinleri için konteyner kullanıcısı `node` (uid 1000) olabilir; gerekirse:
-```bash
-chown -R 1000:1000 /var/lib/docker/volumes/<volume>/_data
+`docker-compose.yml` içindeki volume satırını değiştir:
+
+```yaml
+    volumes:
+      - /srv/arsiv:/data
 ```
+
+Sonra sunucuda klasörü oluşturup dosyaları SFTP/scp ile doğrudan yükle:
+
+```bash
+mkdir -p /srv/arsiv/belgeler
+# yerel makineden:
+scp -r D:\MailEkleri_Tasnif\Gruplanmis\* root@sunucu:/srv/arsiv/belgeler/
+```
+
+Yapı şöyle olmalı: `/srv/arsiv/belgeler/<grup>/<tür>/<dosya>` ve
+`/srv/arsiv/belgeler/mailler.jsonl` + `gruplama_indeksi.csv`.
+Veritabanı `/srv/arsiv/app.db` olarak uygulama tarafından oluşturulur.
+
+İzinler: konteyner `node` kullanıcısıyla (uid 1000) çalışır:
+
+```bash
+chown -R 1000:1000 /srv/arsiv
+```
+
+### Seçenek B — Named volume (compose'un yönettiği `arsiv-data`)
+
+1. Uygulamayı bir kez başlat (volume otomatik oluşur).
+2. Host'taki gerçek yolu bul:
+   ```bash
+   docker volume inspect <proje>_arsiv-data
+   # "Mountpoint": "/var/lib/docker/volumes/<proje>_arsiv-data/_data"
+   ```
+3. Dosyaları SFTP/scp ile o yola kopyala (veya `docker cp`):
+   ```bash
+   docker cp ./belgeler/. merit-arsiv:/data/belgeler/
+   chown -R 1000:1000 /var/lib/docker/volumes/<proje>_arsiv-data/_data
+   ```
+
+Yükleme sonrası Coolify'dan **Redeploy** yap; ilk açılışta indeksleme otomatik başlar (Ana sayfada ilerleme görünür). Yeni dosya ekledikçe Ayarlar → Yeniden indeksle.
 
 ## 5. Deploy ve ilk açılış
 
