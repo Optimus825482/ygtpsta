@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound, Loader2, RefreshCw } from "lucide-react";
+import { InstallAppCard } from "@/components/install-app";
 
 export function SettingsClient({ initialStatus }: { initialStatus: string }) {
   // --- şifre ---
@@ -75,6 +76,8 @@ export function SettingsClient({ initialStatus }: { initialStatus: string }) {
 
   return (
     <>
+      <InstallAppCard />
+
       <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
         <h2 className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
           <KeyRound className="h-3.5 w-3.5" /> Şifre değiştir
