@@ -28,8 +28,8 @@ belgeler/                              <- DATA_DIR
 
 - `Gruplanmis` klasörünün **içeriğini** `belgeler` olarak yükle.
 - `_Rapor` klasörünü yüklemeye gerek yok (uygulama onu indekslemez).
-- `gruplama_indeksi.csv` → `Gruplanmis\_Rapor\gruplama_indeksi.csv` dosyasını kök dizine kopyala.
-- `mailler.jsonl` → EML'lerden üretilir: `node scripts/extract-emails.mjs <eml-dizini> mailler.jsonl`
+- `gruplama_indeksi.csv` ve `mailler.jsonl` **hazır olarak** `D:\MailEkleri_Tasnif\Gruplanmis` köküne kondu; olduğu gibi yükle.
+- `mailler.jsonl` EML'lerden üretildi: `node scripts/extract-emails.mjs <eml-dizini> mailler.jsonl` (8.167 mail, ~34 MB).
 
 > Dosya adlarından `tarih + konu + ek adı` zaten çıkarılır. CSV ve JSONL ise gönderen bilgisini, tam konuyu ve mail gövdesini ekler.
 

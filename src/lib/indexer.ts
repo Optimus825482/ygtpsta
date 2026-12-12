@@ -21,6 +21,21 @@ export function isIndexing(): boolean {
 const SKIP_NAMES = new Set(["rapor.txt", "mailler.jsonl", "gruplama_indeksi.csv", ".gitkeep"]);
 const TEXT_EXTS = new Set([".pdf", ".docx", ".xlsx", ".xlsm", ".pptx", ".txt", ".md", ".html", ".htm", ".csv"]);
 const MAX_TEXT = 150_000;
+const MAX_EXTRACT_BYTES = 80 * 1024 * 1024;
+const EXTRACT_TIMEOUT_MS = 45_000;
+
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(fallback), ms);
+    p.then((v) => {
+      clearTimeout(t);
+      resolve(v);
+    }).catch(() => {
+      clearTimeout(t);
+      resolve(fallback);
+    });
+  });
+}
 
 async function walk(dir: string, base: string, out: string[]): Promise<void> {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -264,7 +279,10 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
         if (mail.sender) sender = mail.sender;
       }
       const attachment = meta?.Attachment || parsed.attachment || name;
-      const text = TEXT_EXTS.has(ext) ? await extractText(full, ext) : "";
+      let text = "";
+      if (TEXT_EXTS.has(ext) && size <= MAX_EXTRACT_BYTES) {
+        text = await withTimeout(extractText(full, ext), EXTRACT_TIMEOUT_MS, "");
+      }
 
       const info = insDoc.run(
         rel,
