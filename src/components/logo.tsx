@@ -13,8 +13,11 @@ export function Logo({ size = 40, withWord = true }: { size?: number; withWord?:
         <path d="M17 37h14" stroke="#f5f0e1" strokeWidth="1.4" strokeLinecap="round" opacity=".7" />
       </svg>
       {withWord && (
-        <span className="text-xl font-semibold tracking-tight text-white">
-          Merit <span className="text-accent">Arşiv</span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-xl font-semibold tracking-tight text-white">
+            Merit <span className="text-accent">Arşiv</span>
+          </span>
+          <span className="mt-0.5 text-[11px] font-normal tracking-wide text-slate-400">Yiğit Avcı</span>
         </span>
       )}
     </span>
