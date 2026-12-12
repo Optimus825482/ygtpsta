@@ -5,6 +5,7 @@ import { ChevronRight, Download, FileText, Mail, User } from "lucide-react";
 import { getDocument, siblingsByMail } from "@/lib/queries";
 import { FileBadge, fileKind } from "@/components/file-badge";
 import { BackButton } from "@/components/back-button";
+import { SpreadsheetPreview, isSpreadsheet } from "@/components/spreadsheet-preview";
 import { formatDate, shortSender } from "@/components/doc-list";
 import { isTextLike, mimeOf } from "@/lib/mime";
 
@@ -52,6 +53,9 @@ function Preview({ rel, ext, text }: { rel: string; ext: string; text: string | 
   }
   if (mime === "application/pdf") {
     return <iframe src={url} title="PDF önizleme" className="h-[72vh] w-full rounded-lg border border-line bg-white" />;
+  }
+  if (isSpreadsheet(ext)) {
+    return <SpreadsheetPreview rel={rel} fallbackText={text} />;
   }
   if (text && text.trim().length > 0) {
     const shown = text.slice(0, 30_000);
