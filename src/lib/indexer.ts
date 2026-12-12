@@ -247,7 +247,7 @@ export async function runIndex(): Promise<{ ok: boolean; message: string }> {
     for (const rel of files) {
       i++;
       if (i % 25 === 0) {
-        setSetting("index_status", `calisiyor: ${i}/${files.length} - ${name}`);
+        setSetting("index_status", `calisiyor: ${i}/${files.length} - ${path.basename(rel)}`);
         // kilit kalp atışı: süreç ölürse 5 dk içinde kilit kendiliğinden düşer
         setSetting("index_lock", String(Date.now()));
         await new Promise((r) => setImmediate(r));
