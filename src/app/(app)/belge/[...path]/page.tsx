@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight, Download, FileText, Mail, User } from "lucide-react";
 import { getDocument, siblingsByMail } from "@/lib/queries";
 import { FileBadge, fileKind } from "@/components/file-badge";
+import { BackButton } from "@/components/back-button";
 import { formatDate, shortSender } from "@/components/doc-list";
 import { isTextLike, mimeOf } from "@/lib/mime";
 
@@ -108,28 +109,40 @@ export default async function DocumentPage({ params }: { params: Promise<{ path:
 
   return (
     <div className="space-y-5">
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-muted">
-        <Link href="/" className="hover:text-foreground">
-          Arşiv
-        </Link>
-        <ChevronRight className="h-3 w-3" />
-        <Link href={`/grup/${encodeURIComponent(doc.group_name)}`} className="hover:text-foreground">
-          {doc.group_name.replaceAll("_", " ")}
-        </Link>
-        {doc.type_name && (
-          <>
-            <ChevronRight className="h-3 w-3" />
-            <Link
-              href={`/grup/${encodeURIComponent(doc.group_name)}?tur=${encodeURIComponent(doc.type_name)}`}
-              className="hover:text-foreground"
-            >
-              {doc.type_name}
-            </Link>
-          </>
-        )}
-        <ChevronRight className="h-3 w-3" />
-        <span className="max-w-[40ch] truncate text-slate-500">{doc.name}</span>
-      </nav>
+      <div className="flex flex-wrap items-center gap-2">
+        <BackButton />
+        <span className="hidden h-4 w-px bg-line sm:block" />
+        <nav className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
+          <Link
+            href="/"
+            className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 transition hover:bg-slate-200"
+          >
+            Arşiv
+          </Link>
+          <ChevronRight className="h-3 w-3 shrink-0 text-slate-300" />
+          <Link
+            href={`/grup/${encodeURIComponent(doc.group_name)}`}
+            className="max-w-[20ch] truncate rounded-md bg-brand/10 px-2 py-0.5 font-medium text-brand transition hover:bg-brand/15"
+          >
+            {doc.group_name.replaceAll("_", " ")}
+          </Link>
+          {doc.type_name && (
+            <>
+              <ChevronRight className="h-3 w-3 shrink-0 text-slate-300" />
+              <Link
+                href={`/grup/${encodeURIComponent(doc.group_name)}?tur=${encodeURIComponent(doc.type_name)}`}
+                className="rounded-md bg-amber-100 px-2 py-0.5 font-medium text-amber-700 transition hover:bg-amber-200"
+              >
+                {doc.type_name}
+              </Link>
+            </>
+          )}
+          <ChevronRight className="h-3 w-3 shrink-0 text-slate-300" />
+          <span className="max-w-[32ch] truncate rounded-md border border-line bg-slate-50 px-2 py-0.5 text-slate-400">
+            {doc.name}
+          </span>
+        </nav>
+      </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
