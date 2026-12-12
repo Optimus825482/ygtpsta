@@ -178,12 +178,15 @@ export default async function DocumentPage({ params }: { params: Promise<{ path:
               </h2>
               {mail.sender && (
                 <p className="mb-1 flex items-center gap-1.5 text-xs text-slate-500">
-                  <User className="h-3 w-3" /> {mail.sender}
+                  <User className="h-3 w-3 shrink-0" />
+                  <span className="min-w-0 truncate" title={mail.sender}>
+                    {mail.sender}
+                  </span>
                 </p>
               )}
               <details open>
                 <summary className="cursor-pointer text-xs text-brand hover:underline">İçeriği göster / gizle</summary>
-                <div className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-[13px] leading-relaxed text-slate-700">
+                <div className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-[13px] leading-relaxed text-slate-700">
                   {mail.body.slice(0, 20_000)}
                 </div>
               </details>
