@@ -135,6 +135,41 @@ export function listYears() {
     .all() as { year: number; c: number }[];
 }
 
+export type TypeNode = { name: string; c: number };
+export type GroupNode = { name: string; c: number; types: TypeNode[] };
+export type YearNode = { year: number; c: number; groups: GroupNode[] };
+
+/** Sidebar hiyerarşisi: yıl (azalan) -> konu -> belge türü */
+export function yearTree(): YearNode[] {
+  const d = db();
+  const rows = d
+    .prepare(
+      `SELECT year, group_name, COALESCE(type_name, 'Diger') AS type_name, COUNT(*) c
+       FROM documents WHERE year IS NOT NULL
+       GROUP BY year, group_name, type_name`,
+    )
+    .all() as { year: number; group_name: string; type_name: string; c: number }[];
+  const byYear = new Map<number, Map<string, Map<string, number>>>();
+  for (const r of rows) {
+    if (!byYear.has(r.year)) byYear.set(r.year, new Map());
+    const g = byYear.get(r.year)!;
+    if (!g.has(r.group_name)) g.set(r.group_name, new Map());
+    g.get(r.group_name)!.set(r.type_name, r.c);
+  }
+  return [...byYear.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([year, groups]) => {
+      const gs: GroupNode[] = [...groups.entries()]
+        .map(([name, types]) => ({
+          name,
+          c: [...types.values()].reduce((x, y) => x + y, 0),
+          types: [...types.entries()].map(([t, c]) => ({ name: t, c })).sort((a, b) => b.c - a.c),
+        }))
+        .sort((a, b) => b.c - a.c);
+      return { year, c: gs.reduce((x, g) => x + g.c, 0), groups: gs };
+    });
+}
+
 export function listTypes() {
   return db()
     .prepare("SELECT type_name as name, COUNT(*) c FROM documents WHERE type_name IS NOT NULL GROUP BY type_name ORDER BY c DESC")
