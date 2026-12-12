@@ -39,7 +39,7 @@ export function SearchBar({
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
           aria-label="Ara"
-          className={`w-full bg-transparent outline-none placeholder:text-muted/70 ${size === "lg" ? "text-base" : "text-sm"}`}
+          className={`w-full bg-transparent text-foreground outline-none placeholder:text-muted ${size === "lg" ? "text-base" : "text-sm"}`}
         />
         {value && (
           <button type="button" onClick={() => setValue("")} className="text-xs text-muted hover:text-foreground">
